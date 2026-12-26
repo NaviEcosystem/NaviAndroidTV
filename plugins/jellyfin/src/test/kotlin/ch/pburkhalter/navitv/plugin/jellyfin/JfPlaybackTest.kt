@@ -388,6 +388,10 @@ class JfPlaybackTest {
         assertNull(JfPlayback.hdrOf("DOVIWithSDR", setOf("hdr10")))
         assertNull(JfPlayback.hdrOf("SDR", setOf("hdr10")))
         assertNull(JfPlayback.hdrOf(null, setOf("hdr10")))
+        // Profile 5 and dual-layer files have no fallback layer; without a DV decoder they stay with the server
+        // (which must tone-map them to SDR: docs/plugins.md → Native playback).
+        assertNull(JfPlayback.hdrOf("DOVI", setOf("hdr10")))
+        assertNull(JfPlayback.hdrOf("DOVIWithEL", setOf("hdr10")))
     }
 
     @Test fun streamFactsOfADirectPlay() {

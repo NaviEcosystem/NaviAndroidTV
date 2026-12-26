@@ -163,6 +163,14 @@ primary (an episode: its series' poster), `CARD` = an episode's still, else thum
   units are Android's, 51 / 153 for 5.1) and `VideoRangeType` EqualsAny the HDR it decodes and the display shows (SDR;
   HDR10 and HDR10+ with `hdr10`/`hdr10plus`; HLG; Dolby Vision files with an HDR10/HLG/SDR base layer play as that
   layer; DV profile 5 and dual-layer only with `dovi`). Without `video`: the device-wide size, H.264 8-bit, others 10.
+- *HDR to SDR needs Jellyfin's tone mapping.* The box's Samsung TV takes HDR10 and HLG but no Dolby Vision, so a
+  Dolby Vision Profile 5 file (`VideoRangeType` `DOVI`, no HDR10/SDR base layer) always goes to `TRANSCODE`. Jellyfin
+  only renders the right colours when its own **Tone mapping** switch is on (`EnableTonemapping` in its
+  `config/encoding.xml`; Dashboard → Playback → Transcoding): off, the AMD VAAPI transcode carried only `-vf
+  setparams=…bt709,scale_vaapi=…nv12` and left the IPTPQc2 frames untone-mapped — *The Further Mis-Adventures of
+  Cliff Booth* (2026-12-26) came out pink and green. On, Jellyfin 12.4 adds `libplacebo=…:tonemapping=bt.2390:…` to
+  the same stream (measured in its FFmpeg log), which looks right. A profile 5 source is `DOVI`: never put that or
+  `DOVIWithEL` into the allowed `VideoRangeType` list without `dovi` — that would direct-play the raw layer.
 - *One transcoding profile*: HLS with MPEG-TS segments (`Protocol hls`, `Container ts`): the format Android's
   `MediaPlayer` plays on every device. Audio: what the box takes, the server encodes to the first: `ac3,eac3,aac,mp3`
   when the output takes 5.1 (`maxAudioChannels` > 2, AC3 passthrough), so DTS stays 5.1; else `aac,…` (stereo).

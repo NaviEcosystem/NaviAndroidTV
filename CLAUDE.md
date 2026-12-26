@@ -62,6 +62,12 @@ rules) live in the git-ignored `CLAUDE.local.md` when it exists; keep them out o
   (re-resolve), speed, fit/fill/stretch, chapters with stills, the season's episodes, playback info. Defaults in
   Einstellungen → Ansehen (audio and subtitle language, subtitle mode, „Auswahl pro Serie merken“), applied by Navi,
   never written to the server. Every new stream of an item (track, quality, fallback) goes one way (`restream`).
+- **HDR / Dolby Vision (2026-12-26, owner: *The Further Mis-Adventures of Cliff Booth* pink/green):** HDR10/HLG play
+  directly on the Samsung (it has no Dolby Vision). A Dolby Vision Profile 5 file (`DOVI`, no base layer) is
+  transcoded to SDR by Jellyfin, whose **Tone mapping** switch must be on (`EnableTonemapping`; it was off on the
+  NAS — the raw IPTPQc2→bt709 VAAPI scale gave pink/green; on, Jellyfin 12.4's AMD VAAPI path uses libplacebo
+  bt.2390 and is right). `DeviceCaps`/`JfPlayback` keep `DOVI`/`DOVIWithEL` out without a DV display and decoder;
+  the server setting, not the APK, was the fix (docs/plugins.md → Native playback).
 - **Ansehen, phase 1 (owner 2026-11-29; drafts and decisions in `docs/design/ansehen/`, spec docs/design.md →
   Ansehen; the Tizen app the same):** Für dich with a row to continue („Weiterschauen“: every started film;
   „Als Nächstes“: `MediaLibrary.nextUpList`) above „Neu hinzugefügt“ (series by `DateLastContentAdded`); watched marks
